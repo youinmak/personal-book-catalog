@@ -4,7 +4,7 @@ Spring Boot + Thymeleaf personal books catalog with bilingual fields (English + 
 
 ## Requirements
 
-- Java 21
+- Java 25
 - Maven 3.9+
 
 ## Run
@@ -34,7 +34,7 @@ Data survives application restarts because it is stored in files under `data/`.
 
 ## Localization
 
-- Default locale: English
+- Default locale: Marathi
 - Switch locale using top-right toggle (`EN` / `मराठी`)
 - Locale is stored in session (query parameter `?lang=en` or `?lang=mr`)
 

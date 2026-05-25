@@ -16,7 +16,7 @@ This is a Spring Boot + Thymeleaf app for personal book catalog management.
 - `mvn spring-boot:run`: start the app locally on `http://localhost:8080/books`.
 - `mvn clean package`: build executable JAR in `target/`.
 
-Use Java 21 and Maven 3.9+ (see `.java-version` and `pom.xml`).
+Use Java 25 and Maven 3.9+ (see `.java-version` and `pom.xml`).
 
 ## Coding Style & Naming Conventions
 - Java style: 4-space indentation, no tabs, standard Spring Boot conventions.

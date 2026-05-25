@@ -5,7 +5,7 @@ APP_USER="${app_user}"
 APP_DIR="${app_dir}"
 
 dnf update -y
-dnf install -y java-21-amazon-corretto-headless
+dnf install -y java-25-amazon-corretto-headless
 
 id -u "$${APP_USER}" >/dev/null 2>&1 || useradd --system --create-home --shell /sbin/nologin "$${APP_USER}"
 

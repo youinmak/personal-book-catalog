@@ -6,7 +6,11 @@ APP_DIR="${app_dir}"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y openjdk-21-jre-headless
+apt-get install -y wget apt-transport-https gpg
+wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor > /etc/apt/trusted.gpg.d/adoptium.gpg
+echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print $2}' /etc/os-release) main" > /etc/apt/sources.list.d/adoptium.list
+apt-get update
+apt-get install -y temurin-25-jre
 
 id -u "$${APP_USER}" >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin "$${APP_USER}"
 
