@@ -79,11 +79,16 @@ resource "google_compute_instance" "app" {
 
   metadata = {
     ssh-keys = "${var.ssh_username}:${file(pathexpand(var.ssh_public_key_path))}"
+    startup-script = templatefile("${path.module}/user_data.sh.tpl", {
+      app_user = "bookcatalog"
+      app_dir  = "/opt/personal-book-catalog"
+      app_port = var.app_port
+    })
   }
 
-  metadata_startup_script = templatefile("${path.module}/user_data.sh.tpl", {
-    app_user = "bookcatalog"
-    app_dir  = "/opt/personal-book-catalog"
-    app_port = var.app_port
-  })
+  lifecycle {
+    ignore_changes = [
+      boot_disk[0].initialize_params[0].image,
+    ]
+  }
 }

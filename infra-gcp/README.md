@@ -55,6 +55,26 @@ export PERSONAL_GCP_PROJECT_ID="your-gcp-project-id"
 
 ## 2) Configure Terraform variables
 
+On a new Mac, the quickest path is to let the helper create a dedicated SSH
+key and local `terraform.tfvars`:
+
+```bash
+cd infra-gcp
+chmod +x scripts/prepare-local.sh
+./scripts/prepare-local.sh --project-id "$PERSONAL_GCP_PROJECT_ID"
+```
+
+If your public IP cannot be detected, pass it explicitly:
+
+```bash
+./scripts/prepare-local.sh --project-id "$PERSONAL_GCP_PROJECT_ID" --ssh-cidr "203.0.113.5/32"
+```
+
+The helper writes `terraform.tfvars` and prints the `GCP_SSH_USERNAME` and
+`GCP_SSH_KEY_FILE` exports to use during app deployment.
+
+Manual setup is also supported:
+
 ```bash
 cd infra-gcp
 cp terraform.tfvars.example terraform.tfvars
@@ -71,7 +91,7 @@ ssh_allowed_cidr    = "203.0.113.5/32"
 How to choose the values:
 
 - `ssh_username`: Linux username for SSH on the VM. Your local username from `whoami` is usually fine.
-- `ssh_public_key_path`: Public SSH key to inject into the VM, commonly `~/.ssh/id_rsa.pub` or `~/.ssh/id_ed25519.pub`.
+- `ssh_public_key_path`: Public SSH key to inject into the VM, commonly `~/.ssh/id_rsa.pub`, `~/.ssh/id_ed25519.pub`, or a dedicated deployment key such as `~/.ssh/personal-book-catalog-gcp.pub`.
 - `ssh_allowed_cidr`: Your public IP with `/32`. Example: if `curl ifconfig.me` returns `198.51.100.10`, use `198.51.100.10/32`.
 
 Optional values can stay at their defaults:
@@ -147,6 +167,12 @@ If your SSH username differs from the local user used by `gcloud`, set:
 
 ```bash
 export GCP_SSH_USERNAME="your-linux-user"
+```
+
+If Terraform injected a non-default SSH key, set the matching private key:
+
+```bash
+export GCP_SSH_KEY_FILE="$HOME/.ssh/personal-book-catalog-gcp"
 ```
 
 The script will:

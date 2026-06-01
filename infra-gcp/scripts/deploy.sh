@@ -5,6 +5,22 @@ usage() {
   echo "Usage: $0 <instance-name> <zone> [jar-path] [--reset-data]"
 }
 
+expand_path() {
+  local path="$1"
+
+  case "${path}" in
+    "~")
+      echo "${HOME}"
+      ;;
+    "~/"*)
+      echo "${HOME}/${path#~/}"
+      ;;
+    *)
+      echo "${path}"
+      ;;
+  esac
+}
+
 validate_env_value() {
   local name="$1"
   local value="$2"
@@ -71,6 +87,17 @@ if [[ -n "${GCP_SSH_USERNAME:-}" ]]; then
   SSH_TARGET="${GCP_SSH_USERNAME}@${INSTANCE_NAME}"
 fi
 
+GCLOUD_SSH_FLAGS=(--zone "${ZONE}")
+if [[ -n "${GCP_SSH_KEY_FILE:-}" ]]; then
+  GCP_SSH_KEY_FILE="$(expand_path "${GCP_SSH_KEY_FILE}")"
+  if [[ ! -f "${GCP_SSH_KEY_FILE}" ]]; then
+    echo "GCP_SSH_KEY_FILE does not exist: ${GCP_SSH_KEY_FILE}"
+    exit 1
+  fi
+
+  GCLOUD_SSH_FLAGS+=(--ssh-key-file "${GCP_SSH_KEY_FILE}")
+fi
+
 APP_ENV_FILE="$(mktemp)"
 trap 'rm -f "${APP_ENV_FILE}"' EXIT
 chmod 600 "${APP_ENV_FILE}"
@@ -82,9 +109,9 @@ APP_BOOTSTRAP_BOOK_CSV_PATH=/opt/personal-book-catalog/data/BookList.csv
 APP_BOOTSTRAP_MARKER_PATH=/opt/personal-book-catalog/data/.book-bootstrap.done
 EOF
 
-gcloud compute scp "${JAR_PATH}" "${SSH_TARGET}:/tmp/app.jar" --zone "${ZONE}"
-gcloud compute scp "data/BookList.csv" "${SSH_TARGET}:/tmp/BookList.csv" --zone "${ZONE}"
-gcloud compute scp "${APP_ENV_FILE}" "${SSH_TARGET}:/tmp/app.env" --zone "${ZONE}"
+gcloud compute scp "${JAR_PATH}" "${SSH_TARGET}:/tmp/app.jar" "${GCLOUD_SSH_FLAGS[@]}"
+gcloud compute scp "data/BookList.csv" "${SSH_TARGET}:/tmp/BookList.csv" "${GCLOUD_SSH_FLAGS[@]}"
+gcloud compute scp "${APP_ENV_FILE}" "${SSH_TARGET}:/tmp/app.env" "${GCLOUD_SSH_FLAGS[@]}"
 
 REMOTE_SCRIPT="$(mktemp)"
 trap 'rm -f "${APP_ENV_FILE}" "${REMOTE_SCRIPT}"' EXIT
@@ -92,6 +119,16 @@ cat > "${REMOTE_SCRIPT}" <<EOF
 set -euo pipefail
 
 sudo systemctl stop personal-book-catalog.service || true
+
+if ! java -version 2>&1 | grep -q 'version "25'; then
+  sudo install -d -m 0755 /etc/apt/trusted.gpg.d /etc/apt/sources.list.d
+  sudo apt-get update
+  sudo apt-get install -y wget apt-transport-https gpg
+  wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/adoptium.gpg
+  echo "deb https://packages.adoptium.net/artifactory/deb \$(awk -F= '/^VERSION_CODENAME/{print \$2}' /etc/os-release) main" | sudo tee /etc/apt/sources.list.d/adoptium.list >/dev/null
+  sudo apt-get update
+  sudo apt-get install -y temurin-25-jre
+fi
 
 sudo tee /etc/systemd/system/personal-book-catalog.service >/dev/null <<'SERVICE'
 [Unit]
@@ -133,7 +170,7 @@ sudo systemctl restart personal-book-catalog.service
 sudo systemctl status personal-book-catalog.service --no-pager
 EOF
 
-gcloud compute ssh "${SSH_TARGET}" --zone "${ZONE}" --command "bash -s" < "${REMOTE_SCRIPT}"
+gcloud compute ssh "${SSH_TARGET}" "${GCLOUD_SSH_FLAGS[@]}" --command "bash -s" < "${REMOTE_SCRIPT}"
 
 PUBLIC_IP="$(gcloud compute instances describe "${INSTANCE_NAME}" --zone "${ZONE}" --format='get(networkInterfaces[0].accessConfigs[0].natIP)')"
 echo "Deployment complete. Open: http://${PUBLIC_IP}:${APP_PORT}/books"
