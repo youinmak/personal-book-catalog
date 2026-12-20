@@ -110,6 +110,8 @@ public class BookCsvDataInitializer implements ApplicationRunner {
                 book.setReadingStatus(ReadingStatus.FINISHED);
                 book.setBookLanguage("Marathi");
                 book.setLocation(StringUtils.hasText(location) ? location : DEFAULT_LOCATION);
+                book.setPrice(java.math.BigDecimal.valueOf(100 + new java.util.Random().nextInt(1101)));
+                book.setStockQuantity(1);
                 books.add(book);
             }
         } catch (IOException exception) {

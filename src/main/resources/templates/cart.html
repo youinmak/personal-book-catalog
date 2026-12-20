@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - YouInMak Bookstore</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-light: rgba(16, 185, 129, 0.1);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            color: var(--accent);
+            width: 28px;
+            height: 28px;
+        }
+
+        .logo-text {
+            background: linear-gradient(to right, #f8fafc, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 32px;
+            letter-spacing: -0.025em;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cart-items-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .cart-item:first-child {
+            padding-top: 0;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .item-image {
+            width: 70px;
+            height: 100px;
+            object-fit: cover;
+            background-color: #0f172a;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .item-author {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-input {
+            width: 60px;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 6px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .item-price-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-price {
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .item-subtotal {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-remove:hover {
+            color: var(--danger-hover);
+        }
+
+        .summary-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .summary-row-total {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-top: 16px;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            border: none;
+            color: var(--bg);
+            cursor: pointer;
+            font-weight: 700;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            width: 100%;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 48px;
+        }
+
+        .empty-cart-icon {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            opacity: 0.4;
+        }
+
+        .alert {
+            margin-bottom: 24px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <a href="/" class="logo-group">
+            <svg class="logo-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <span class="logo-text">YouInMak Store</span>
+        </a>
+        <a href="/" class="btn btn-secondary" style="width:auto; padding: 6px 12px; font-size: 0.85rem;">Continue Shopping</a>
+    </div>
+</header>
+
+<main class="main-container">
+    <h1 class="title">Your Shopping Cart</h1>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(cart.items)}" class="cart-items-card empty-cart">
+        <svg class="empty-cart-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+        </svg>
+        <p style="margin-bottom: 24px; color: var(--text-secondary);">Your shopping cart is currently empty.</p>
+        <a href="/" class="btn" style="display:inline-flex; width:auto;">Go to Storefront</a>
+    </div>
+
+    <div class="cart-layout" th:if="${!#lists.isEmpty(cart.items)}">
+        <div class="cart-items-card">
+            <!-- List cart items -->
+            <div class="cart-item" th:each="item : ${cart.items}">
+                <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}" 
+                     th:src="${item.imageUrl}" 
+                     class="item-image" 
+                     alt="Book cover">
+                <div th:if="${item.imageUrl == null or #strings.isEmpty(item.imageUrl)}" class="item-image" style="display:flex;align-items:center;justify-content:center;">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="opacity:0.3;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div class="item-details">
+                    <h3 class="item-title" th:text="${item.bookNameEn}">Book Name</h3>
+                    <p class="item-author" th:text="${item.authorNameEn}">Author Name</p>
+                    
+                    <div class="quantity-control">
+                        <form th:action="@{/shop/cart/update}" method="post" style="display:flex;align-items:center;gap:8px;">
+                            <input type="hidden" name="bookId" th:value="${item.bookId}">
+                            <input type="number" class="qty-input" name="quantity" th:value="${item.quantity}" min="1" onchange="this.form.submit()">
+                        </form>
+                        <form th:action="@{/shop/cart/remove}" method="post" style="display:inline;">
+                            <input type="hidden" name="bookId" th:value="${item.bookId}">
+                            <button type="submit" class="btn-remove">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                Remove
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="item-price-info">
+                    <div class="item-price" th:text="'₹' + ${item.price}">₹0.00</div>
+                    <div class="item-subtotal" th:text="'Subtotal: ₹' + ${item.subtotal}">₹0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <h2 class="summary-title">Order Summary</h2>
+            <div class="summary-row">
+                <span>Total Items</span>
+                <span th:text="${cart.totalQuantity}">0</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span style="color:#34d399;font-weight:600;">FREE</span>
+            </div>
+            <div class="summary-row summary-row-total">
+                <span>Grand Total</span>
+                <span th:text="'₹' + ${cart.totalPrice}">₹0.00</span>
+            </div>
+            <a href="/shop/checkout" class="btn">
+                <span>Proceed to Checkout</span>
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

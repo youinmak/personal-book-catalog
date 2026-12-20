@@ -47,7 +47,7 @@ class BookControllerIntegrationTest {
 
     @Test
     void booksPage_shouldLoad() throws Exception {
-        mockMvc.perform(get("/books"))
+        mockMvc.perform(get("/catalog"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("वैयक्तिक पुस्तक सूची")))
                 .andExpect(content().string(containsString("फक्त पाहण्याचा मोड")));
@@ -55,7 +55,7 @@ class BookControllerIntegrationTest {
 
     @Test
     void booksPage_shouldRenderEnglishWhenLangEnSelected() throws Exception {
-        mockMvc.perform(get("/books").param("lang", "en"))
+        mockMvc.perform(get("/catalog").param("lang", "en"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Personal Book Catalog")))
                 .andExpect(content().string(containsString("Read-Only Mode")));
@@ -63,7 +63,7 @@ class BookControllerIntegrationTest {
 
     @Test
     void booksPage_shouldRenderMarathiWhenLangMrSelected() throws Exception {
-        mockMvc.perform(get("/books").param("lang", "mr"))
+        mockMvc.perform(get("/catalog").param("lang", "mr"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("वैयक्तिक पुस्तक सूची")))
                 .andExpect(content().string(containsString("फक्त पाहण्याचा मोड")));
@@ -73,18 +73,18 @@ class BookControllerIntegrationTest {
     void booksPage_shouldPersistMarathiLocaleInSession() throws Exception {
         MockHttpSession session = new MockHttpSession();
 
-        mockMvc.perform(get("/books").param("lang", "mr").session(session))
+        mockMvc.perform(get("/catalog").param("lang", "mr").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("वैयक्तिक पुस्तक सूची")));
 
-        mockMvc.perform(get("/books").session(session))
+        mockMvc.perform(get("/catalog").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("वैयक्तिक पुस्तक सूची")));
     }
 
     @Test
     void create_shouldPersistBookAndRedirect() throws Exception {
-        mockMvc.perform(post("/books")
+        mockMvc.perform(post("/catalog/books")
                         .with(admin())
                         .with(csrf())
                         .param("bookNameEn", "Atomic Habits")
@@ -92,33 +92,33 @@ class BookControllerIntegrationTest {
                         .param("authorNameEn", "James Clear")
                         .param("authorNameMr", "जेम्स क्लिअर"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books"));
+                .andExpect(redirectedUrl("/catalog"));
 
         assertThat(bookRepository.count()).isEqualTo(1);
     }
 
     @Test
     void create_shouldRejectWhenEnglishFieldsMissing() throws Exception {
-        mockMvc.perform(post("/books")
+        mockMvc.perform(post("/catalog/books")
                         .with(admin())
                         .with(csrf())
                         .param("bookNameEn", "")
                         .param("authorNameEn", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books"));
+                .andExpect(redirectedUrl("/catalog"));
 
         assertThat(bookRepository.count()).isZero();
     }
 
     @Test
     void create_shouldRejectUnsafeHtmlInput() throws Exception {
-        mockMvc.perform(post("/books")
+        mockMvc.perform(post("/catalog/books")
                         .with(admin())
                         .with(csrf())
                         .param("bookNameEn", "<script>alert(1)</script>")
                         .param("authorNameEn", "Safe Author"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books"));
+                .andExpect(redirectedUrl("/catalog"));
 
         assertThat(bookRepository.count()).isZero();
     }
@@ -132,7 +132,7 @@ class BookControllerIntegrationTest {
         book.setBookLanguage("Unknown");
         book = bookRepository.save(book);
 
-        mockMvc.perform(post("/books/{id}/update", book.getId())
+        mockMvc.perform(post("/catalog/books/{id}/update", book.getId())
                         .with(admin())
                         .with(csrf())
                         .param("bookNameEn", "New Name")
@@ -143,7 +143,7 @@ class BookControllerIntegrationTest {
                         .param("bookLanguage", "English")
                         .param("location", "Shelf A"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books"));
+                .andExpect(redirectedUrl("/catalog"));
 
         Book updated = bookRepository.findById(book.getId()).orElseThrow();
         assertThat(updated.getBookNameEn()).isEqualTo("New Name");
@@ -161,9 +161,9 @@ class BookControllerIntegrationTest {
         book.setBookLanguage("Unknown");
         book = bookRepository.save(book);
 
-        mockMvc.perform(post("/books/{id}/delete", book.getId()).with(admin()).with(csrf()))
+        mockMvc.perform(post("/catalog/books/{id}/delete", book.getId()).with(admin()).with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books"));
+                .andExpect(redirectedUrl("/catalog"));
 
         assertThat(bookRepository.findById(book.getId())).isEmpty();
     }
@@ -186,7 +186,7 @@ class BookControllerIntegrationTest {
         two.setBookLanguage("English");
         bookRepository.save(two);
 
-        mockMvc.perform(get("/books").param("query", "जेम्स"))
+        mockMvc.perform(get("/catalog").param("query", "जेम्स"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("अॅटोमिक हॅबिट्स")))
                 .andExpect(content().string(not(containsString("Clean Code"))));
@@ -215,7 +215,7 @@ class BookControllerIntegrationTest {
         noMatch.setBookLanguage("Marathi");
         bookRepository.save(noMatch);
 
-        mockMvc.perform(get("/books")
+        mockMvc.perform(get("/catalog")
                         .param("readingStatus", "FINISHED")
                         .param("bookLanguage", "English")
                         .param("sortBy", "authorName")
@@ -227,53 +227,53 @@ class BookControllerIntegrationTest {
 
     @Test
     void wishlistCrud_shouldCreateRenameAddAndDeleteItem() throws Exception {
-        mockMvc.perform(post("/wishlists").with(admin()).with(csrf()).param("name", "Reading Queue"))
+        mockMvc.perform(post("/catalog/wishlists").with(admin()).with(csrf()).param("name", "Reading Queue"))
                 .andExpect(status().is3xxRedirection());
 
         Wishlist wishlist = wishlistRepository.findByNameIgnoreCase("Reading Queue").orElseThrow();
 
-        mockMvc.perform(post("/wishlists/{id}/rename", wishlist.getId())
+        mockMvc.perform(post("/catalog/wishlists/{id}/rename", wishlist.getId())
                         .with(admin())
                         .with(csrf())
                         .param("name", "Top Picks"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books?wishlistId=" + wishlist.getId()));
+                .andExpect(redirectedUrl("/catalog?wishlistId=" + wishlist.getId()));
 
         Wishlist renamed = wishlistRepository.findById(wishlist.getId()).orElseThrow();
         assertThat(renamed.getName()).isEqualTo("Top Picks");
 
-        mockMvc.perform(post("/wishlists/{id}/items", wishlist.getId())
+        mockMvc.perform(post("/catalog/wishlists/{id}/items", wishlist.getId())
                         .with(admin())
                         .with(csrf())
                         .param("bookNameEn", "The Pragmatic Programmer")
                         .param("authorNameEn", "Andy Hunt"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books?wishlistId=" + wishlist.getId()));
+                .andExpect(redirectedUrl("/catalog?wishlistId=" + wishlist.getId()));
 
         WishlistItem item = wishlistItemRepository.findAllByWishlistIdOrderByIdAsc(wishlist.getId()).getFirst();
         assertThat(item.getBookNameEn()).isEqualTo("The Pragmatic Programmer");
 
-        mockMvc.perform(post("/wishlists/{wishlistId}/items/{itemId}/delete", wishlist.getId(), item.getId())
+        mockMvc.perform(post("/catalog/wishlists/{wishlistId}/items/{itemId}/delete", wishlist.getId(), item.getId())
                         .with(admin())
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books?wishlistId=" + wishlist.getId()));
+                .andExpect(redirectedUrl("/catalog?wishlistId=" + wishlist.getId()));
 
         assertThat(wishlistItemRepository.findAllByWishlistIdOrderByIdAsc(wishlist.getId())).isEmpty();
     }
 
     @Test
     void createWishlist_shouldRejectUnsafeHtmlInput() throws Exception {
-        mockMvc.perform(post("/wishlists").with(admin()).with(csrf()).param("name", "<b>Queue</b>"))
+        mockMvc.perform(post("/catalog/wishlists").with(admin()).with(csrf()).param("name", "<b>Queue</b>"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books"));
+                .andExpect(redirectedUrl("/catalog"));
 
         assertThat(wishlistRepository.count()).isZero();
     }
 
     @Test
     void booksPage_shouldIgnoreInvalidSortAndQueryInput() throws Exception {
-        mockMvc.perform(get("/books")
+        mockMvc.perform(get("/catalog")
                         .param("sortBy", "id;drop table books")
                         .param("query", "<script>alert(1)</script>"))
                 .andExpect(status().isOk())
@@ -282,21 +282,21 @@ class BookControllerIntegrationTest {
 
     @Test
     void anonymousPost_shouldRedirectToLogin() throws Exception {
-        mockMvc.perform(post("/books")
+        mockMvc.perform(post("/catalog/books")
                         .param("bookNameEn", "Restricted")
                         .param("authorNameEn", "User"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books?denied=true"));
+                .andExpect(redirectedUrl("/?denied=true"));
     }
 
     @Test
     void adminPostWithoutCsrf_shouldBeForbidden() throws Exception {
-        mockMvc.perform(post("/books")
+        mockMvc.perform(post("/catalog/books")
                         .with(admin())
                         .param("bookNameEn", "No Csrf")
                         .param("authorNameEn", "Admin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/books?denied=true"));
+                .andExpect(redirectedUrl("/?denied=true"));
     }
 
     private static RequestPostProcessor admin() {

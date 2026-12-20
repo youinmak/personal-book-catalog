@@ -237,10 +237,10 @@
         <h1 th:text="#{app.title}">Personal Book Catalog</h1>
         <div class="actions">
             <a class="btn-link btn-muted"
-               th:href="@{/books(lang='en',page=${currentPage},wishlistId=${activeWishlistId},query=${criteria.query},readingStatus=${criteria.readingStatus},bookLanguage=${criteria.bookLanguage},sortBy=${criteria.sortBy},sortDir=${criteria.sortDir})}"
+               th:href="@{/catalog(lang='en',page=${currentPage},wishlistId=${activeWishlistId},query=${criteria.query},readingStatus=${criteria.readingStatus},bookLanguage=${criteria.bookLanguage},sortBy=${criteria.sortBy},sortDir=${criteria.sortDir})}"
                th:text="#{lang.english}">EN</a>
             <a class="btn-link btn-muted"
-               th:href="@{/books(lang='mr',page=${currentPage},wishlistId=${activeWishlistId},query=${criteria.query},readingStatus=${criteria.readingStatus},bookLanguage=${criteria.bookLanguage},sortBy=${criteria.sortBy},sortDir=${criteria.sortDir})}"
+               th:href="@{/catalog(lang='mr',page=${currentPage},wishlistId=${activeWishlistId},query=${criteria.query},readingStatus=${criteria.readingStatus},bookLanguage=${criteria.bookLanguage},sortBy=${criteria.sortBy},sortDir=${criteria.sortDir})}"
                th:text="#{lang.marathi}">मराठी</a>
             <span sec:authorize="isAuthenticated()"><span th:text="#{header.signedInAs}">Signed in as</span> <strong sec:authentication="name"></strong></span>
             <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn-link btn-primary" th:text="#{header.login}">Login</a>
@@ -255,7 +255,7 @@
     <div class="top-layout">
         <section class="card" sec:authorize="hasRole('ADMIN')">
             <h2 th:text="#{section.addBook}">Add New Book</h2>
-            <form th:action="@{/books}" th:object="${newBookForm}" method="post">
+            <form th:action="@{/catalog/books}" th:object="${newBookForm}" method="post">
                 <div class="grid">
                     <div>
                         <label for="bookNameEn" th:text="#{label.bookNameEn}">Book Name (English) *</label>
@@ -287,6 +287,22 @@
                         <label for="location" th:text="#{label.location}">Location</label>
                         <input id="location" type="text" th:field="*{location}" th:placeholder="#{placeholder.location}" maxlength="120" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
                     </div>
+                    <div>
+                        <label for="price">Price *</label>
+                        <input id="price" type="number" step="0.01" th:field="*{price}" required min="0.00">
+                    </div>
+                    <div>
+                        <label for="stockQuantity">Stock Quantity *</label>
+                        <input id="stockQuantity" type="number" th:field="*{stockQuantity}" required min="0">
+                    </div>
+                    <div>
+                        <label for="imageUrl">Image URL</label>
+                        <input id="imageUrl" type="text" th:field="*{imageUrl}" maxlength="500" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
+                    </div>
+                    <div>
+                        <label for="description">Description</label>
+                        <textarea id="description" th:field="*{description}" maxlength="2000"></textarea>
+                    </div>
                 </div>
                 <div class="actions">
                     <button type="submit" class="btn-primary" th:text="#{button.addBook}">Add Book</button>
@@ -310,7 +326,7 @@
                 </select>
 
                 <div id="wishlist-panel-create" class="wishlist-action-panel active">
-                    <form th:action="@{/wishlists}" th:object="${newWishlistForm}" method="post">
+                    <form th:action="@{/catalog/wishlists}" th:object="${newWishlistForm}" method="post">
                         <label for="newWishlistName" th:text="#{label.createWishlist}">Create Wishlist</label>
                         <input id="newWishlistName" type="text" th:field="*{name}" th:placeholder="#{placeholder.wishlistName}" required maxlength="120" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
                         <div class="actions">
@@ -320,7 +336,7 @@
                 </div>
 
                 <div id="wishlist-panel-active" class="wishlist-action-panel">
-                    <form th:action="@{/books}" method="get">
+                    <form th:action="@{/catalog}" method="get">
                         <label for="activeWishlistSelect" th:text="#{label.activeWishlist}">Active Wishlist</label>
                         <select id="activeWishlistSelect" name="wishlistId" onchange="this.form.submit()" th:disabled="${#lists.isEmpty(wishlists)}">
                             <option th:if="${#lists.isEmpty(wishlists)}" value="" th:text="#{option.noWishlists}">No wishlists available</option>
@@ -335,14 +351,14 @@
 
                 <div id="wishlist-panel-rename" class="wishlist-action-panel">
                     <div th:if="${activeWishlist != null}">
-                        <form th:action="@{|/wishlists/${activeWishlist.id}/rename|}" th:object="${renameWishlistForm}" method="post">
+                        <form th:action="@{|/catalog/wishlists/${activeWishlist.id}/rename|}" th:object="${renameWishlistForm}" method="post">
                             <label for="renameWishlistName" th:text="#{label.renameActiveWishlist}">Rename Active Wishlist</label>
                             <input id="renameWishlistName" type="text" th:field="*{name}" required maxlength="120" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
                             <div class="actions">
                                 <button type="submit" class="btn-primary" th:text="#{button.rename}">Rename</button>
                             </div>
                         </form>
-                        <form th:action="@{|/wishlists/${activeWishlist.id}/delete|}" method="post" class="actions">
+                        <form th:action="@{|/catalog/wishlists/${activeWishlist.id}/delete|}" method="post" class="actions">
                             <button type="submit" class="btn-danger" th:text="#{button.deleteWishlist}">Delete Wishlist</button>
                         </form>
                     </div>
@@ -354,7 +370,7 @@
 
             <div th:if="${activeWishlist != null}" class="wishlist-block">
                 <h3 th:text="${activeWishlist.name}"></h3>
-                <form th:action="@{|/wishlists/${activeWishlist.id}/items|}" th:object="${newWishlistItemForm}" method="post">
+                <form th:action="@{|/catalog/wishlists/${activeWishlist.id}/items|}" th:object="${newWishlistItemForm}" method="post">
                     <label for="wishlistBookName" th:text="#{label.wishlistBookName}">Book Name (English)</label>
                     <input id="wishlistBookName" type="text" th:field="*{bookNameEn}" required maxlength="300" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
                     <label for="wishlistAuthorName" th:text="#{label.wishlistAuthorName}">Author Name (English)</label>
@@ -372,7 +388,7 @@
                     <div class="wishlist-item" th:each="item : ${activeWishlist.items}">
                         <div><strong th:text="${item.bookNameEn}"></strong></div>
                         <div th:text="${item.authorNameEn}"></div>
-                        <form th:action="@{|/wishlists/${activeWishlist.id}/items/${item.id}/delete|}" method="post" class="actions">
+                        <form th:action="@{|/catalog/wishlists/${activeWishlist.id}/items/${item.id}/delete|}" method="post" class="actions">
                             <button type="submit" class="btn-danger" th:text="#{button.deleteItem}">Delete Item</button>
                         </form>
                     </div>
@@ -391,7 +407,7 @@
 
     <section class="card">
         <h2 th:text="#{section.catalog}">Catalog</h2>
-        <form th:action="@{/books}" th:object="${criteria}" method="get">
+        <form th:action="@{/catalog}" th:object="${criteria}" method="get">
             <input type="hidden" name="wishlistId" th:value="${activeWishlistId}">
             <div class="grid-3">
                 <div>
@@ -428,7 +444,7 @@
             </div>
             <div class="actions">
                 <button type="submit" class="btn-primary" th:text="#{button.apply}">Apply</button>
-                <a th:href="@{/books}" class="btn-link btn-muted" th:text="#{button.clear}">Clear</a>
+                <a th:href="@{/catalog}" class="btn-link btn-muted" th:text="#{button.clear}">Clear</a>
             </div>
         </form>
         <p class="empty"><span th:text="#{text.showing}">Showing</span> <span th:text="${#lists.size(books)}"></span> <span th:text="#{text.of}">of</span> <span th:text="${totalResults}"></span> <span th:text="#{text.results}">result(s)</span></p>
@@ -446,7 +462,7 @@
             <tr th:each="book : ${books}">
                 <td th:text="${book.id}"></td>
                 <td>
-                    <form class="row-form" th:action="@{|/books/${book.id}/update|}" method="post" sec:authorize="hasRole('ADMIN')">
+                    <form class="row-form" th:action="@{|/catalog/books/${book.id}/update|}" method="post" sec:authorize="hasRole('ADMIN')">
                         <div th:if="${#locale.language == 'mr'}">
                             <label th:text="#{label.bookNameMr}">Book Name (Marathi)</label>
                             <input name="bookNameMr" type="text" required th:value="${book.bookNameMr}" maxlength="300" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
@@ -481,6 +497,22 @@
                             <label th:text="#{label.location}">Location</label>
                             <input name="location" type="text" th:value="${book.location}" maxlength="120" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
                         </div>
+                        <div>
+                            <label>Price *</label>
+                            <input name="price" type="number" step="0.01" required th:value="${book.price}" min="0.00">
+                        </div>
+                        <div>
+                            <label>Stock *</label>
+                            <input name="stockQuantity" type="number" required th:value="${book.stockQuantity}" min="0">
+                        </div>
+                        <div>
+                            <label>Image URL</label>
+                            <input name="imageUrl" type="text" th:value="${book.imageUrl}" maxlength="500" pattern="[^<>]*" th:title="#{validation.noAngleBrackets}">
+                        </div>
+                        <div>
+                            <label>Description</label>
+                            <textarea name="description" th:text="${book.description}"></textarea>
+                        </div>
                         <div class="actions">
                             <button type="submit" class="btn-primary" th:text="#{button.update}">Update</button>
                         </div>
@@ -496,7 +528,7 @@
                     </div>
                 </td>
                 <td>
-                    <form th:action="@{|/books/${book.id}/delete|}" method="post" sec:authorize="hasRole('ADMIN')">
+                    <form th:action="@{|/catalog/books/${book.id}/delete|}" method="post" sec:authorize="hasRole('ADMIN')">
                         <button type="submit" class="btn-danger" th:text="#{button.delete}">Delete</button>
                     </form>
                     <span class="empty" sec:authorize="isAnonymous()" th:text="#{text.viewOnly}">View only</span>
@@ -508,7 +540,7 @@
         <div class="pagination" th:if="${totalPages > 1}">
             <a class="page-link"
                th:if="${currentPage > 1}"
-               th:href="@{/books(
+               th:href="@{/catalog(
                     page=${currentPage - 1},
                     wishlistId=${activeWishlistId},
                     query=${criteria.query},
@@ -524,7 +556,7 @@
                class="page-link"
                th:classappend="${pageNumber == currentPage} ? ' active' : ''"
                th:text="${pageNumber}"
-               th:href="@{/books(
+               th:href="@{/catalog(
                     page=${pageNumber},
                     wishlistId=${activeWishlistId},
                     query=${criteria.query},
@@ -537,7 +569,7 @@
 
             <a class="page-link"
                th:if="${currentPage < totalPages}"
-               th:href="@{/books(
+               th:href="@{/catalog(
                     page=${currentPage + 1},
                     wishlistId=${activeWishlistId},
                     query=${criteria.query},

@@ -111,6 +111,10 @@ public class BookService {
         book.setReadingStatus(form.getReadingStatus() == null ? ReadingStatus.UNREAD : form.getReadingStatus());
         book.setBookLanguage(defaultIfEmpty(form.getBookLanguage(), "Unknown"));
         book.setLocation(defaultIfEmpty(form.getLocation(), DEFAULT_LOCATION));
+        book.setPrice(form.getPrice() == null ? java.math.BigDecimal.ZERO : form.getPrice());
+        book.setStockQuantity(form.getStockQuantity() == null ? 0 : form.getStockQuantity());
+        book.setImageUrl(trimToNull(form.getImageUrl()));
+        book.setDescription(trimToNull(form.getDescription()));
     }
 
     /**

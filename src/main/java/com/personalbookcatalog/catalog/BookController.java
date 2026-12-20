@@ -42,7 +42,7 @@ public class BookController {
     /**
      * Renders books page with combined search/filter/sort and wishlist panel.
      */
-    @GetMapping({"/", "/books"})
+    @GetMapping("/catalog")
     public String getBooksPage(
             @Valid @ModelAttribute("criteria") BookListCriteria criteria,
             BindingResult criteriaBindingResult,
@@ -88,7 +88,7 @@ public class BookController {
     /**
      * Creates a new book and redirects back to list page.
      */
-    @PostMapping("/books")
+    @PostMapping("/catalog/books")
     public String createBook(
             @Valid @ModelAttribute("newBookForm") BookForm form,
             BindingResult bindingResult,
@@ -97,7 +97,7 @@ public class BookController {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("errorMessage", firstValidationMessage(bindingResult));
             redirectAttributes.addFlashAttribute("newBookForm", form);
-            return "redirect:/books";
+            return "redirect:/catalog";
         }
         try {
             bookService.create(form);
@@ -106,13 +106,13 @@ public class BookController {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
             redirectAttributes.addFlashAttribute("newBookForm", form);
         }
-        return "redirect:/books";
+        return "redirect:/catalog";
     }
 
     /**
      * Updates a book and redirects back to list page.
      */
-    @PostMapping("/books/{id}/update")
+    @PostMapping("/catalog/books/{id}/update")
     public String updateBook(
             @PathVariable Long id,
             @Valid @ModelAttribute BookForm form,
@@ -121,7 +121,7 @@ public class BookController {
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("errorMessage", firstValidationMessage(bindingResult));
-            return "redirect:/books";
+            return "redirect:/catalog";
         }
         try {
             bookService.update(id, form);
@@ -129,13 +129,13 @@ public class BookController {
         } catch (NoSuchElementException | IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
-        return "redirect:/books";
+        return "redirect:/catalog";
     }
 
     /**
      * Deletes a book and redirects back to list page.
      */
-    @PostMapping("/books/{id}/delete")
+    @PostMapping("/catalog/books/{id}/delete")
     public String deleteBook(@PathVariable Long id, Locale locale, RedirectAttributes redirectAttributes) {
         try {
             bookService.delete(id);
@@ -143,13 +143,13 @@ public class BookController {
         } catch (NoSuchElementException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
-        return "redirect:/books";
+        return "redirect:/catalog";
     }
 
     /**
      * Creates a new wishlist and makes it active.
      */
-    @PostMapping("/wishlists")
+    @PostMapping("/catalog/wishlists")
     public String createWishlist(
             @Valid @ModelAttribute WishlistForm form,
             BindingResult bindingResult,
@@ -157,7 +157,7 @@ public class BookController {
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("errorMessage", firstValidationMessage(bindingResult));
-            return "redirect:/books";
+            return "redirect:/catalog";
         }
         try {
             Wishlist wishlist = wishlistService.createWishlist(form.getName());
@@ -165,14 +165,14 @@ public class BookController {
             return redirectToBooks(wishlist.getId());
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
-            return "redirect:/books";
+            return "redirect:/catalog";
         }
     }
 
     /**
      * Renames an existing wishlist.
      */
-    @PostMapping("/wishlists/{id}/rename")
+    @PostMapping("/catalog/wishlists/{id}/rename")
     public String renameWishlist(
             @PathVariable Long id,
             @Valid @ModelAttribute WishlistRenameForm form,
@@ -195,7 +195,7 @@ public class BookController {
     /**
      * Deletes wishlist and redirects to next active wishlist if available.
      */
-    @PostMapping("/wishlists/{id}/delete")
+    @PostMapping("/catalog/wishlists/{id}/delete")
     public String deleteWishlist(@PathVariable Long id, Locale locale, RedirectAttributes redirectAttributes) {
         try {
             Long nextActiveId = wishlistService.deleteWishlist(id);
@@ -203,14 +203,14 @@ public class BookController {
             return redirectToBooks(nextActiveId);
         } catch (NoSuchElementException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
-            return "redirect:/books";
+            return "redirect:/catalog";
         }
     }
 
     /**
      * Adds a new item to the selected wishlist.
      */
-    @PostMapping("/wishlists/{id}/items")
+    @PostMapping("/catalog/wishlists/{id}/items")
     public String addWishlistItem(
             @PathVariable Long id,
             @Valid @ModelAttribute WishlistItemForm form,
@@ -233,7 +233,7 @@ public class BookController {
     /**
      * Deletes an item from the selected wishlist.
      */
-    @PostMapping("/wishlists/{wishlistId}/items/{itemId}/delete")
+    @PostMapping("/catalog/wishlists/{wishlistId}/items/{itemId}/delete")
     public String deleteWishlistItem(
             @PathVariable Long wishlistId,
             @PathVariable Long itemId,
@@ -279,9 +279,9 @@ public class BookController {
      */
     private String redirectToBooks(Long wishlistId) {
         if (wishlistId == null) {
-            return "redirect:/books";
+            return "redirect:/catalog";
         }
-        return "redirect:/books?wishlistId=" + wishlistId;
+        return "redirect:/catalog?wishlistId=" + wishlistId;
     }
 
     /**

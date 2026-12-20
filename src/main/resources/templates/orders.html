@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Status - YouInMak Bookstore</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            color: var(--accent);
+            width: 28px;
+            height: 28px;
+        }
+
+        .logo-text {
+            background: linear-gradient(to right, #f8fafc, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 32px;
+            letter-spacing: -0.025em;
+        }
+
+        .order-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+
+        .order-meta {
+            display: flex;
+            gap: 24px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .order-number {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .order-body {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .order-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .items-list {
+            list-style: none;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.95rem;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .shipping-info {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .shipping-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .shipping-detail {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            border: none;
+            color: var(--bg);
+            cursor: pointer;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--text-secondary);
+            background-color: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <a href="/" class="logo-group">
+            <svg class="logo-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <span class="logo-text">YouInMak Store</span>
+        </a>
+        <a href="/" class="btn" style="background-color:transparent; border:1px solid var(--border); color:var(--text-primary);">Back to Shop</a>
+    </div>
+</header>
+
+<main class="main-container">
+    <h1 class="title">Placed Orders</h1>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="empty-orders">
+        <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+        </svg>
+        <p style="margin-bottom: 24px;">No orders have been placed yet.</p>
+        <a href="/" class="btn">Shop Now</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(orders)}">
+        <div class="order-card" th:each="order : ${orders}">
+            <div class="order-header">
+                <div class="order-meta">
+                    <div>Order ID: <span class="order-number" th:text="${order.id}">1</span></div>
+                    <div>Date: <span th:text="${order.formattedDate}">2026-06-06 12:00</span></div>
+                    <div style="font-weight: 700; color: var(--text-primary);">Total: <span th:text="'₹' + ${order.totalAmount}">₹0.00</span></div>
+                </div>
+                <span class="status-badge" th:text="${order.status}">PENDING</span>
+            </div>
+            
+            <div class="order-body">
+                <div>
+                    <h3 style="font-size: 1rem; margin-bottom: 12px;">Ordered Items</h3>
+                    <ul class="items-list">
+                        <li class="item-row" th:each="item : ${order.items}">
+                            <span th:text="${item.bookNameEn} + ' x ' + ${item.quantity}">Book Name x 1</span>
+                            <span th:text="'₹' + ${item.price * item.quantity}">₹0.00</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="shipping-info">
+                    <h3 class="shipping-title">Ship To</h3>
+                    <div class="shipping-detail" th:text="${order.customerName}">John Doe</div>
+                    <div class="shipping-detail" style="font-size: 0.85rem; color: var(--text-secondary);" th:text="${order.customerEmail}">john@example.com</div>
+                    <div class="shipping-detail" style="margin-top: 8px; font-size: 0.85rem; white-space: pre-wrap;" th:text="${order.shippingAddress}">123 Main St, New York, NY</div>
+                    <div class="shipping-detail" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-secondary);" th:text="${order.phoneNumber}">123-456-7890</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

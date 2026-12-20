@@ -3,6 +3,9 @@ package com.personalbookcatalog.catalog;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.DecimalMin;
 
 /**
  * Form-backing object for create and update operations on books.
@@ -40,6 +43,22 @@ public class BookForm {
     @Size(max = 120, message = "Location must be at most 120 characters.")
     @Pattern(regexp = NO_ANGLE_BRACKETS, message = "Location contains unsafe characters.")
     private String location;
+
+    @NotNull(message = "Price is required.")
+    @DecimalMin(value = "0.00", message = "Price must be non-negative.")
+    private java.math.BigDecimal price = java.math.BigDecimal.ZERO;
+
+    @NotNull(message = "Stock quantity is required.")
+    @Min(value = 0, message = "Stock quantity cannot be negative.")
+    private Integer stockQuantity = 1;
+
+    @Size(max = 500, message = "Image URL must be at most 500 characters.")
+    @Pattern(regexp = NO_ANGLE_BRACKETS, message = "Image URL contains unsafe characters.")
+    private String imageUrl;
+
+    @Pattern(regexp = NO_ANGLE_BRACKETS, message = "Description contains unsafe characters.")
+    private String description;
+
 
     /**
      * Returns identifier for update context.
@@ -151,6 +170,62 @@ public class BookForm {
      */
     public void setLocation(String location) {
         this.location = location;
+    }
+
+    /**
+     * Returns the price of the book.
+     */
+    public java.math.BigDecimal getPrice() {
+        return price;
+    }
+
+    /**
+     * Sets the price of the book.
+     */
+    public void setPrice(java.math.BigDecimal price) {
+        this.price = price;
+    }
+
+    /**
+     * Returns the stock quantity.
+     */
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    /**
+     * Sets the stock quantity.
+     */
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
+    }
+
+    /**
+     * Returns the image URL.
+     */
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    /**
+     * Sets the image URL.
+     */
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    /**
+     * Returns the description.
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Sets the description.
+     */
+    public void setDescription(String description) {
+        this.description = description;
     }
 
 }
