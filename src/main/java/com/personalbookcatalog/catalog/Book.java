@@ -42,6 +42,18 @@ public class Book {
     @Column(length = 120)
     private String location;
 
+    @Column(nullable = false, precision = 10, scale = 2)
+    private java.math.BigDecimal price = java.math.BigDecimal.ZERO;
+
+    @Column(nullable = false)
+    private Integer stockQuantity = 1;
+
+    @Column(length = 500)
+    private String imageUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
     /**
      * Returns generated identifier of the book.
      */
@@ -154,4 +166,61 @@ public class Book {
         this.location = location;
     }
 
+    /**
+     * Returns the price of the book.
+     */
+    public java.math.BigDecimal getPrice() {
+        return price;
+    }
+
+    /**
+     * Sets the price of the book.
+     */
+    public void setPrice(java.math.BigDecimal price) {
+        this.price = price;
+    }
+
+    /**
+     * Returns the available stock quantity.
+     */
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    /**
+     * Sets the available stock quantity.
+     */
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
+    }
+
+    /**
+     * Returns the image URL of the book cover.
+     */
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    /**
+     * Sets the image URL of the book cover.
+     */
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    /**
+     * Returns the description/synopsis of the book.
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Sets the description/synopsis of the book.
+     */
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
 }
+

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - YouInMak Bookstore</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --danger: #ef4444;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            color: var(--accent);
+            width: 28px;
+            height: 28px;
+        }
+
+        .logo-text {
+            background: linear-gradient(to right, #f8fafc, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 32px;
+            letter-spacing: -0.025em;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .checkout-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .summary-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .summary-item-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            max-width: 70%;
+        }
+
+        .summary-totals {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            border: none;
+            color: var(--bg);
+            cursor: pointer;
+            font-weight: 700;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .alert {
+            margin-bottom: 24px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <a href="/" class="logo-group">
+            <svg class="logo-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <span class="logo-text">YouInMak Store</span>
+        </a>
+    </div>
+</header>
+
+<main class="main-container">
+    <h1 class="title">Secure Checkout</h1>
+
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="checkout-layout">
+        <div class="checkout-card">
+            <h2 class="form-title">Shipping Details</h2>
+            <form th:action="@{/shop/checkout}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="customerName">Full Name *</label>
+                    <input class="form-input" id="customerName" name="customerName" type="text" required placeholder="e.g. John Doe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="customerEmail">Email Address *</label>
+                    <input class="form-input" id="customerEmail" name="customerEmail" type="email" required placeholder="e.g. john@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shippingAddress">Shipping Address *</label>
+                    <textarea class="form-input" id="shippingAddress" name="shippingAddress" required placeholder="e.g. 123 Main St, Apartment 4B, New York, NY 10001"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="phoneNumber">Phone Number</label>
+                    <input class="form-input" id="phoneNumber" name="phoneNumber" type="tel" placeholder="e.g. 123-456-7890">
+                </div>
+
+                <div style="margin-top: 32px;">
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+                        By placing this order, you agree to pay cash upon delivery (COD) or complete a manual bank transfer as per checkout instructions.
+                    </p>
+                    <button type="submit" class="btn">Place Order (Cash on Delivery)</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="summary-card">
+            <h2 class="form-title" style="margin-bottom: 16px;">Items Summary</h2>
+            <div class="summary-item" th:each="item : ${cart.items}">
+                <span class="summary-item-title" th:text="${item.bookNameEn} + ' x ' + ${item.quantity}">Book title x 1</span>
+                <span th:text="'₹' + ${item.subtotal}">₹0.00</span>
+            </div>
+            <div class="summary-totals">
+                <div class="summary-item">
+                    <span>Subtotal</span>
+                    <span th:text="'₹' + ${cart.totalPrice}">₹0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Shipping</span>
+                    <span style="color:#34d399;font-weight:600;">FREE</span>
+                </div>
+                <div class="total-row">
+                    <span>Grand Total</span>
+                    <span th:text="'₹' + ${cart.totalPrice}">₹0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

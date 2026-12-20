@@ -46,6 +46,14 @@ public class BookMetadataBackfillInitializer implements ApplicationRunner {
                 book.setLocation("Asad");
                 updated = true;
             }
+            if (book.getPrice() == null) {
+                book.setPrice(java.math.BigDecimal.valueOf(100 + new java.util.Random().nextInt(1101)));
+                updated = true;
+            }
+            if (book.getStockQuantity() == null) {
+                book.setStockQuantity(1);
+                updated = true;
+            }
             if (updated) {
                 changed++;
             }

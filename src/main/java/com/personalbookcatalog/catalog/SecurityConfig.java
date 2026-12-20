@@ -24,13 +24,13 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/books", "/login", "/h2-console/**").permitAll()
-                        .requestMatchers("/books/**", "/wishlists/**").hasRole("ADMIN")
+                        .requestMatchers("/", "/shop/**", "/catalog", "/login", "/h2-console/**").permitAll()
+                        .requestMatchers("/catalog/books/**", "/catalog/wishlists/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(Customizer.withDefaults())
-                .logout(logout -> logout.logoutSuccessUrl("/books"))
+                .logout(logout -> logout.logoutSuccessUrl("/"))
                 .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) ->
-                        response.sendRedirect("/books?denied=true")))
+                        response.sendRedirect("/?denied=true")))
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
         return http.build();
